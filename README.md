@@ -113,7 +113,7 @@ node server.js
 
 ```bash
 curl -X POST https://aigc.sibh.cn/api/v1/detect \
-  -H "Authorization: Bearer sk_aigc_YOUR_API_KEY_HERE" \
+  -H "Authorization: Bearer sk_aigc_***" \
   -H "Content-Type: application/json" \
   -d '{"text": "需要检测的文本内容。", "is_merge": true}'
 ```
