@@ -1,0 +1,9 @@
+node_modules/
+.env
+.env.*
+!.env.example
+.edgeone/
+.tef_dist/
+data/
+*.log
+.DS_Store

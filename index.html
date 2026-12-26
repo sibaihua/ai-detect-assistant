@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 文本检测</title>
+  <meta name="description" content="AI 文本检测：调用腾讯朱雀大模型，判断一段文字由 AI 生成的可能性，返回整体判定、内容构成与逐段置信度。" />
+  <meta name="theme-color" content="#003283" />
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="/" aria-label="AI 文本检测 首页">
+        <img class="brand-logo" src="/assets/school-lockup-white.svg" alt="Sibaihua University" width="132" height="30" />
+        <span class="brand-divider" aria-hidden="true"></span>
+        <span class="brand-text">
+          <strong>AI 文本检测</strong>
+        </span>
+      </a>
+      <div class="topbar-right">
+        <nav class="topbar-nav" aria-label="页面导航">
+          <a class="topbar-link" href="/history.html">检测历史</a>
+          <a class="topbar-link" href="/api.html">API 接口</a>
+        </nav>
+        <div class="auth-area" id="authArea">
+          <a class="auth-login" id="loginLink" href="/api/auth/login?next=%2F">登录</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-inner">
+        <h1>AI 文本检测</h1>
+        <p class="hero-desc">
+          本工具调用腾讯朱雀大模型，对待检测文本进行特征分析，返回整体判定、内容构成与逐段置信度。检测结果仅供写作与审核参考，不能作为唯一依据。
+        </p>
+        <ul class="hero-meta">
+          <li>段落级分析</li>
+          <li>内容构成占比</li>
+          <li>用量可查</li>
+        </ul>
+      </div>
+    </section>
+
+    <div class="container">
+      <section class="workspace" aria-label="AI 文本检测工作区">
+        <article class="card input-card">
+          <header class="card-head">
+            <div class="step">
+              <span class="step-num">01</span>
+              <h2>输入待检测文本</h2>
+            </div>
+            <span class="char-counter"><b id="charCount">0</b> / 5000 字</span>
+          </header>
+
+          <div class="editor-wrap">
+            <label class="sr-only" for="textInput">待检测文本</label>
+            <textarea id="textInput" maxlength="5000" spellcheck="false" placeholder="在此输入或粘贴需要检测的文字，例如文章段落、文案、论文片段等。"></textarea>
+            <div class="editor-foot">
+              <button class="text-btn" id="clearBtn" type="button">清空</button>
+            </div>
+          </div>
+
+          <div class="options-row">
+            <label class="switch-label" for="mergeToggle">
+              <span class="switch">
+                <input type="checkbox" id="mergeToggle" checked />
+                <span class="switch-track"><span class="switch-thumb"></span></span>
+              </span>
+              <span class="switch-text">
+                <strong>合并段落分析</strong>
+                <small>关闭后按段落分别计算置信度</small>
+              </span>
+            </label>
+            <span class="shortcut-hint"><kbd>Ctrl</kbd> + <kbd>Enter</kbd> 开始检测</span>
+          </div>
+
+          <div class="login-notice" id="loginNotice" hidden>
+            <span>检测功能仅对已登录用户开放。</span>
+            <a class="login-notice-link" id="loginNoticeLink" href="/api/auth/login?next=%2F">前往登录</a>
+          </div>
+
+          <button class="primary-btn" id="detectBtn" type="button">
+            <span class="btn-label">开始检测</span>
+            <span class="btn-arrow" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13" /><path d="m13 6 6 6-6 6" /></svg>
+            </span>
+          </button>
+          <p class="card-note">检测文本与报告将保存在您的账号中，仅本人可见，凭报告链接可对外分享。检测结果仅供参考。</p>
+        </article>
+
+        <article class="card report-card">
+          <header class="card-head">
+            <div class="step">
+              <span class="step-num">02</span>
+              <h2>检测结果</h2>
+            </div>
+            <span class="report-badge" id="reportBadge"><i></i>等待检测</span>
+          </header>
+
+          <div class="report-body" id="reportBody" aria-live="polite">
+            <div class="empty-state">
+              <svg class="empty-graphic" viewBox="0 0 96 96" fill="none" aria-hidden="true">
+                <rect x="20" y="14" width="56" height="68" rx="4" stroke="#c9d4e4" stroke-width="1.5" />
+                <path d="M32 32h32M32 44h32M32 56h20" stroke="#c9d4e4" stroke-width="1.5" stroke-linecap="round" />
+                <circle cx="70" cy="70" r="13" fill="#fff" stroke="#003283" stroke-width="1.5" />
+                <path d="m79 79 8 8" stroke="#003283" stroke-width="1.8" stroke-linecap="round" />
+              </svg>
+              <h3>尚未开始检测</h3>
+              <p>在左侧输入或粘贴需要检测的文字，点击「开始检测」后，报告将在此显示。</p>
+              <div class="empty-tags">
+                <span>整体判定</span>
+                <span>内容构成</span>
+                <span>逐段置信度</span>
+              </div>
+            </div>
+          </div>
+        </article>
+      </section>
+    </div>
+
+    <footer class="footer">
+      <div class="container footer-inner">
+        <span>由 <a href="https://sibaihua.com/" target="_blank" rel="noopener noreferrer">Sibaihua University</a> 提供技术支持。检测能力由 <a href="https://cloud.tencent.com/document/product/1552/137539" target="_blank" rel="noopener noreferrer">腾讯朱雀模型</a> 提供，结果仅供参考。</span>
+        <span><a href="https://matrix.tencent.com/ai-detect/" target="_blank" rel="noopener noreferrer">朱雀 AI 检测官网</a>　联系邮箱：<a href="mailto:i@sibh.cn">i@sibh.cn</a></span>
+      </div>
+    </footer>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <noscript>
+    <p style="text-align:center;padding:24px;">此页面需要启用 JavaScript 才能进行 AI 文本检测。</p>
+  </noscript>
+
+  <script src="script.js"></script>
+</body>
+</html>

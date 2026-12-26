@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>API 接口</title>
+  <meta name="description" content="API 接口：通过 API 密钥在自有程序中调用 AI 文本检测能力，返回综合判定、风险指数、内容构成与逐段分析。" />
+  <meta name="theme-color" content="#003283" />
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="/" aria-label="AI 文本检测 首页">
+        <img class="brand-logo" src="/assets/school-lockup-white.svg" alt="Sibaihua University" width="132" height="30" />
+        <span class="brand-divider" aria-hidden="true"></span>
+        <span class="brand-text">
+          <strong>AI 文本检测</strong>
+        </span>
+      </a>
+      <div class="topbar-right">
+        <nav class="topbar-nav" aria-label="页面导航">
+          <a class="topbar-link" href="/">返回首页</a>
+          <a class="topbar-link" href="/history.html">检测历史</a>
+        </nav>
+        <div class="auth-area" id="authArea">
+          <a class="auth-login" id="loginLink" href="/api/auth/login?next=%2Fapi.html">登录</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero hero-compact">
+      <div class="container hero-inner">
+        <h1>API 接口</h1>
+        <p class="hero-desc">
+          在自有程序中通过 HTTPS 接口调用文本检测能力，返回与网页端一致的综合判定、内容构成与逐段分析。接口使用 API 密钥鉴权，调用产生的检测报告会保存在您的账号中。
+        </p>
+      </div>
+    </section>
+
+    <div class="container api-shell">
+      <section class="card api-card" id="keysSection" aria-label="API 密钥管理">
+        <header class="card-head">
+          <div class="step">
+            <span class="step-num">01</span>
+            <h2>API 密钥</h2>
+          </div>
+          <span class="api-key-count" id="keyCount"></span>
+        </header>
+        <div id="keysBody" aria-live="polite">
+          <p class="api-loading">正在读取账号信息…</p>
+        </div>
+      </section>
+
+      <section class="card api-card" id="docsSection" aria-label="接口调用说明">
+        <header class="card-head">
+          <div class="step">
+            <span class="step-num">02</span>
+            <h2>调用说明</h2>
+          </div>
+        </header>
+
+        <div class="api-doc">
+          <div class="api-doc-block">
+            <h3>接口地址</h3>
+            <div class="api-endpoint">
+              <span class="api-method">POST</span>
+              <code id="apiEndpoint">https://aigc.sibh.cn/api/v1/detect</code>
+            </div>
+            <table class="api-table">
+              <tbody>
+                <tr>
+                  <th scope="row">请求方法</th>
+                  <td><code>POST</code>，请求体与响应均为 JSON，字符编码为 UTF-8。</td>
+                </tr>
+                <tr>
+                  <th scope="row">鉴权方式</th>
+                  <td>在请求头中携带 <code>Authorization: Bearer &lt;API 密钥&gt;</code>，也可以使用 <code>X-API-Key: &lt;API 密钥&gt;</code>。</td>
+                </tr>
+                <tr>
+                  <th scope="row">调用频率</th>
+                  <td>单个密钥每分钟最多调用 60 次，超出后返回 429，请稍后重试。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="api-doc-block">
+            <h3>请求参数</h3>
+            <div class="api-table-wrap">
+              <table class="api-table">
+                <thead>
+                  <tr>
+                    <th>参数</th>
+                    <th>类型</th>
+                    <th>必填</th>
+                    <th>说明</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><code>text</code></td>
+                    <td>string</td>
+                    <td>是</td>
+                    <td>待检测文本，不超过 20000 字。</td>
+                  </tr>
+                  <tr>
+                    <td><code>is_merge</code></td>
+                    <td>boolean</td>
+                    <td>否</td>
+                    <td>是否将全文合并为一个整体分析，默认 <code>true</code>；设为 <code>false</code> 时按段落分别计算置信度。</td>
+                  </tr>
+                  <tr>
+                    <td><code>save</code></td>
+                    <td>boolean</td>
+                    <td>否</td>
+                    <td>是否在账号中保存检测报告，默认 <code>true</code>；设为 <code>false</code> 时只返回结果，不生成报告。</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="api-doc-block">
+            <h3>请求示例</h3>
+
+            <div class="api-code">
+              <div class="api-code-head">
+                <span>cURL</span>
+                <button class="api-code-copy" type="button" data-copy-target="codeCurl">复制</button>
+              </div>
+              <pre><code id="codeCurl">curl -X POST https://aigc.sibh.cn/api/v1/detect \
+  -H "Authorization: Bearer sk_aigc_YOUR_API_KEY_HERE" \
+  -H "Content-Type: application/json" \
+  -d '{"text": "需要检测的文本内容。", "is_merge": true}'</code></pre>
+            </div>
+
+            <div class="api-code">
+              <div class="api-code-head">
+                <span>Node.js 18 及以上</span>
+                <button class="api-code-copy" type="button" data-copy-target="codeNode">复制</button>
+              </div>
+              <pre><code id="codeNode">const res = await fetch('https://aigc.sibh.cn/api/v1/detect', {
+  method: 'POST',
+  headers: {
+    Authorization: 'Bearer sk_aigc_YOUR_API_KEY_HERE',
+    'Content-Type': 'application/json',
+  },
+  body: JSON.stringify({ text: '需要检测的文本内容。', is_merge: true }),
+});
+
+const payload = await res.json();
+console.log(payload.result.verdict, payload.result.risk_index);</code></pre>
+            </div>
+
+            <div class="api-code">
+              <div class="api-code-head">
+                <span>Python 3</span>
+                <button class="api-code-copy" type="button" data-copy-target="codePython">复制</button>
+              </div>
+              <pre><code id="codePython">import requests
+
+resp = requests.post(
+    "https://aigc.sibh.cn/api/v1/detect",
+    headers={"Authorization": "Bearer sk_aigc_YOUR_API_KEY_HERE"},
+    json={"text": "需要检测的文本内容。", "is_merge": True},
+    timeout=90,
+)
+
+data = resp.json()
+print(data["result"]["verdict"], data["result"]["risk_index"])</code></pre>
+            </div>
+          </div>
+
+          <div class="api-doc-block">
+            <h3>响应示例</h3>
+            <div class="api-code">
+              <div class="api-code-head">
+                <span>成功响应</span>
+                <button class="api-code-copy" type="button" data-copy-target="codeResponse">复制</button>
+              </div>
+              <pre><code id="codeResponse">{
+  "ok": true,
+  "result": {
+    "verdict": "高度疑似 AI 生成",
+    "verdict_code": "ai",
+    "risk_index": 0.82,
+    "labels_ratio": { "human": 0.1, "ai": 0.8, "suspected_ai": 0.1 },
+    "confidence": 0.9623,
+    "tokens": 1234,
+    "segments": [
+      {
+        "order": 1,
+        "label": 1,
+        "label_name": "AI 生成",
+        "confidence": 0.91,
+        "text": "首先，人工智能技术的快速发展正在深刻改变我们的生活方式。"
+      }
+    ],
+    "raw": { "status": "success" }
+  },
+  "report": {
+    "id": "AbCdEfGhIjKl",
+    "url": "https://aigc.sibh.cn/report/AbCdEfGhIjKl"
+  }
+}</code></pre>
+            </div>
+          </div>
+
+          <div class="api-doc-block">
+            <h3>响应字段</h3>
+            <div class="api-table-wrap">
+              <table class="api-table">
+                <thead>
+                  <tr>
+                    <th>字段</th>
+                    <th>类型</th>
+                    <th>说明</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><code>ok</code></td>
+                    <td>boolean</td>
+                    <td>请求是否成功。</td>
+                  </tr>
+                  <tr>
+                    <td><code>result.verdict</code></td>
+                    <td>string</td>
+                    <td>综合判定，例如「高度疑似 AI 生成」。</td>
+                  </tr>
+                  <tr>
+                    <td><code>result.verdict_code</code></td>
+                    <td>string</td>
+                    <td>判定代码：<code>human</code> 表示更可能是人工创作，<code>sus</code> 表示存在 AI 参与痕迹，<code>ai</code> 表示高度疑似 AI 生成。</td>
+                  </tr>
+                  <tr>
+                    <td><code>result.risk_index</code></td>
+                    <td>number</td>
+                    <td>AI 风险指数，取值 0 到 1，数值越大表示 AI 生成的可能性越高。</td>
+                  </tr>
+                  <tr>
+                    <td><code>result.labels_ratio</code></td>
+                    <td>object</td>
+                    <td>内容构成占比，包含 <code>human</code>（人工创作）、<code>ai</code>（AI 生成）与 <code>suspected_ai</code>（疑似 AI）三项，合计为 1。</td>
+                  </tr>
+                  <tr>
+                    <td><code>result.confidence</code></td>
+                    <td>number</td>
+                    <td>综合置信度，取值 0 到 1，表示模型对本次综合判定的把握程度。</td>
+                  </tr>
+                  <tr>
+                    <td><code>result.tokens</code></td>
+                    <td>number</td>
+                    <td>本次检测消耗的词元数。</td>
+                  </tr>
+                  <tr>
+                    <td><code>result.segments</code></td>
+                    <td>array</td>
+                    <td>逐段分析结果，每项包含 <code>order</code>、<code>label</code>、<code>label_name</code>、<code>confidence</code> 与 <code>text</code>。</td>
+                  </tr>
+                  <tr>
+                    <td><code>result.raw</code></td>
+                    <td>object</td>
+                    <td>模型返回的原始数据，字段含义以模型服务说明为准。</td>
+                  </tr>
+                  <tr>
+                    <td><code>report</code></td>
+                    <td>object</td>
+                    <td>检测报告信息，包含报告编号 <code>id</code> 与可分享的报告地址 <code>url</code>；<code>save</code> 为 <code>false</code> 时为 <code>null</code>。</td>
+                  </tr>
+                  <tr>
+                    <td><code>error</code></td>
+                    <td>object</td>
+                    <td>请求失败时返回，包含错误代码 <code>code</code> 与说明 <code>message</code>。</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="api-doc-block">
+            <h3>错误代码</h3>
+            <div class="api-table-wrap">
+              <table class="api-table">
+                <thead>
+                  <tr>
+                    <th>状态码</th>
+                    <th>错误代码</th>
+                    <th>说明</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>400</td>
+                    <td><code>INVALID_REQUEST</code></td>
+                    <td>请求体不是有效的 JSON，或缺少 <code>text</code> 字段。</td>
+                  </tr>
+                  <tr>
+                    <td>401</td>
+                    <td><code>MISSING_API_KEY</code></td>
+                    <td>请求头中未携带 API 密钥。</td>
+                  </tr>
+                  <tr>
+                    <td>401</td>
+                    <td><code>INVALID_API_KEY</code></td>
+                    <td>API 密钥无效或已被删除。</td>
+                  </tr>
+                  <tr>
+                    <td>413</td>
+                    <td><code>TEXT_TOO_LONG</code></td>
+                    <td>文本超过 20000 字。</td>
+                  </tr>
+                  <tr>
+                    <td>429</td>
+                    <td><code>RATE_LIMITED</code></td>
+                    <td>调用过于频繁，单个密钥每分钟最多调用 60 次。</td>
+                  </tr>
+                  <tr>
+                    <td>502</td>
+                    <td><code>DETECTION_FAILED</code></td>
+                    <td>模型服务返回异常，请稍后重试。</td>
+                  </tr>
+                  <tr>
+                    <td>504</td>
+                    <td><code>DETECTION_TIMEOUT</code></td>
+                    <td>模型服务响应超时，请稍后重试。</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="api-code">
+              <div class="api-code-head">
+                <span>失败响应</span>
+                <button class="api-code-copy" type="button" data-copy-target="codeError">复制</button>
+              </div>
+              <pre><code id="codeError">{
+  "ok": false,
+  "error": {
+    "code": "INVALID_API_KEY",
+    "message": "API 密钥无效或已被删除。"
+  }
+}</code></pre>
+            </div>
+          </div>
+
+          <div class="api-doc-block">
+            <h3>使用须知</h3>
+            <ul class="api-list">
+              <li>API 密钥与账号绑定，登录后可在本页随时查看和复制。请妥善保管，不要写入前端页面、公开仓库或客户端安装包。</li>
+              <li>接口仅供服务端程序调用，单个账号最多可创建 10 个密钥，不再使用的密钥请及时删除。</li>
+              <li>每次成功调用默认会在账号下生成一份检测报告，可在首页的检测历史中查看或删除。</li>
+              <li>检测结果仅供参考，不能作为学术不端认定、版权判断或法律责任的唯一依据。</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <footer class="footer">
+      <div class="container footer-inner">
+        <span>由 <a href="https://sibaihua.com/" target="_blank" rel="noopener noreferrer">Sibaihua University</a> 提供技术支持。检测能力由 <a href="https://cloud.tencent.com/document/product/1552/137539" target="_blank" rel="noopener noreferrer">腾讯朱雀模型</a> 提供，结果仅供参考。</span>
+        <span><a href="https://matrix.tencent.com/ai-detect/" target="_blank" rel="noopener noreferrer">朱雀 AI 检测官网</a>　联系邮箱：<a href="mailto:i@sibh.cn">i@sibh.cn</a></span>
+      </div>
+    </footer>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <noscript>
+    <p style="text-align:center;padding:24px;">此页面需要启用 JavaScript 才能管理 API 密钥。</p>
+  </noscript>
+
+  <script src="/script.js"></script>
+  <script src="/api.js"></script>
+</body>
+</html>

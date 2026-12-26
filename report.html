@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 文本检测报告</title>
+  <meta name="description" content="AI 文本检测报告：综合判定、AI 风险指数、内容构成与逐段分析。报告链接可对外分享。" />
+  <meta name="theme-color" content="#003283" />
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="/" aria-label="AI 文本检测 首页">
+        <img class="brand-logo" src="/assets/school-lockup-white.svg" alt="Sibaihua University" width="132" height="30" />
+        <span class="brand-divider" aria-hidden="true"></span>
+        <span class="brand-text">
+          <strong>AI 文本检测</strong>
+        </span>
+      </a>
+      <div class="topbar-right">
+        <nav class="topbar-nav" aria-label="页面导航">
+          <a class="topbar-link" href="/">返回首页</a>
+          <a class="topbar-link" href="/history.html">检测历史</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="container report-shell">
+      <div id="reportRoot" aria-live="polite">
+        <div class="card report-state-card">
+          <p>正在读取检测报告…</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>由 <a href="https://sibaihua.com/" target="_blank" rel="noopener noreferrer">Sibaihua University</a> 提供技术支持。检测能力由 <a href="https://cloud.tencent.com/document/product/1552/137539" target="_blank" rel="noopener noreferrer">腾讯朱雀模型</a> 提供，结果仅供参考。</span>
+      <span><a href="https://matrix.tencent.com/ai-detect/" target="_blank" rel="noopener noreferrer">朱雀 AI 检测官网</a>　联系邮箱：<a href="mailto:i@sibh.cn">i@sibh.cn</a></span>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <noscript>
+    <p style="text-align:center;padding:24px;">此页面需要启用 JavaScript 才能查看检测报告。</p>
+  </noscript>
+
+  <script src="/vendor/qrcode.js"></script>
+  <script src="/vendor/qrcode-utf8.js"></script>
+  <script src="/report.js"></script>
+</body>
+</html>
